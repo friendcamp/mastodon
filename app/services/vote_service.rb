@@ -44,6 +44,7 @@ class VoteService < BaseService
 
   def distribute_poll!
     return if @poll.hide_totals?
+    return if @poll.status.local_only?
 
     ActivityPub::DistributePollUpdateWorker.perform_in(3.minutes, @poll.status.id)
   end

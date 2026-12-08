@@ -37,7 +37,7 @@ class PollExpirationNotifyWorker
   end
 
   def notify_remote_voters_and_owner!
-    ActivityPub::DistributePollUpdateWorker.perform_async(@poll.status.id)
+    ActivityPub::DistributePollUpdateWorker.perform_async(@poll.status.id) unless @poll.status.local_only?
     LocalNotificationWorker.perform_async(@poll.account_id, @poll.id, 'Poll', 'poll')
   end
 
