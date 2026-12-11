@@ -35,6 +35,7 @@ class ActivityPub::RepliesController < ActivityPub::BaseController
     @replies = only_other_accounts? ? Status.where.not(account_id: @account.id).joins(:account).merge(Account.without_suspended) : @account.statuses
     @replies = @replies.where(in_reply_to_id: @status.id, visibility: [:public, :unlisted])
     @replies = @replies.paginate_by_min_id(DESCENDANTS_LIMIT, params[:min_id])
+    @replies = @replies.without_local_only if signed_request_account.nil? || !signed_request_account.local?
   end
 
   def replies_collection_presenter
